@@ -1882,6 +1882,134 @@ func (x *ContainerEvent) GetOccurredAt() *timestamppb.Timestamp {
 	return nil
 }
 
+// HeartbeatRequest 是 agent 发给服务端的一次独立一元心跳。
+type HeartbeatRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 发起心跳的 agent 进程本次启动的随机 ID（UUID），与 Hello.run_id 一致；非空。例："0b9e7a52-1c3d-4e8f-a6b7-c8d9e0f1a2b3"
+	RunId string `protobuf:"bytes,1,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
+	// 本进程内单调递增的心跳序号（从 1 开始，重试同一轮心跳时可递增或复用，仅用于排查与回显确认），必须大于 0。例：42
+	Seq int64 `protobuf:"varint,2,opt,name=seq,proto3" json:"seq,omitempty"`
+	// agent 发送本次心跳的本地时间。例：2026-12-21T15:30:00+08:00
+	SentAt        *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=sent_at,json=sentAt,proto3" json:"sent_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HeartbeatRequest) Reset() {
+	*x = HeartbeatRequest{}
+	mi := &file_renice_infra_v1_agent_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HeartbeatRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HeartbeatRequest) ProtoMessage() {}
+
+func (x *HeartbeatRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_renice_infra_v1_agent_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HeartbeatRequest.ProtoReflect.Descriptor instead.
+func (*HeartbeatRequest) Descriptor() ([]byte, []int) {
+	return file_renice_infra_v1_agent_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *HeartbeatRequest) GetRunId() string {
+	if x != nil {
+		return x.RunId
+	}
+	return ""
+}
+
+func (x *HeartbeatRequest) GetSeq() int64 {
+	if x != nil {
+		return x.Seq
+	}
+	return 0
+}
+
+func (x *HeartbeatRequest) GetSentAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.SentAt
+	}
+	return nil
+}
+
+// HeartbeatResponse 是服务端对一次心跳的确认。
+type HeartbeatResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 原样回显被确认的 HeartbeatRequest.run_id。例："0b9e7a52-1c3d-4e8f-a6b7-c8d9e0f1a2b3"
+	RunId string `protobuf:"bytes,1,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
+	// 原样回显被确认的 HeartbeatRequest.seq。例：42
+	Seq int64 `protobuf:"varint,2,opt,name=seq,proto3" json:"seq,omitempty"`
+	// 服务端确认收到本次心跳的时间。例：2026-12-21T15:30:00+08:00
+	ServerTime    *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=server_time,json=serverTime,proto3" json:"server_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HeartbeatResponse) Reset() {
+	*x = HeartbeatResponse{}
+	mi := &file_renice_infra_v1_agent_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HeartbeatResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HeartbeatResponse) ProtoMessage() {}
+
+func (x *HeartbeatResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_renice_infra_v1_agent_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HeartbeatResponse.ProtoReflect.Descriptor instead.
+func (*HeartbeatResponse) Descriptor() ([]byte, []int) {
+	return file_renice_infra_v1_agent_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *HeartbeatResponse) GetRunId() string {
+	if x != nil {
+		return x.RunId
+	}
+	return ""
+}
+
+func (x *HeartbeatResponse) GetSeq() int64 {
+	if x != nil {
+		return x.Seq
+	}
+	return 0
+}
+
+func (x *HeartbeatResponse) GetServerTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ServerTime
+	}
+	return nil
+}
+
 // ReportAck 确认 report 已经写入。
 type ReportAck struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1895,7 +2023,7 @@ type ReportAck struct {
 
 func (x *ReportAck) Reset() {
 	*x = ReportAck{}
-	mi := &file_renice_infra_v1_agent_proto_msgTypes[13]
+	mi := &file_renice_infra_v1_agent_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1907,7 +2035,7 @@ func (x *ReportAck) String() string {
 func (*ReportAck) ProtoMessage() {}
 
 func (x *ReportAck) ProtoReflect() protoreflect.Message {
-	mi := &file_renice_infra_v1_agent_proto_msgTypes[13]
+	mi := &file_renice_infra_v1_agent_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1920,7 +2048,7 @@ func (x *ReportAck) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportAck.ProtoReflect.Descriptor instead.
 func (*ReportAck) Descriptor() ([]byte, []int) {
-	return file_renice_infra_v1_agent_proto_rawDescGZIP(), []int{13}
+	return file_renice_infra_v1_agent_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ReportAck) GetRunId() string {
@@ -1967,7 +2095,7 @@ type Command struct {
 
 func (x *Command) Reset() {
 	*x = Command{}
-	mi := &file_renice_infra_v1_agent_proto_msgTypes[14]
+	mi := &file_renice_infra_v1_agent_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1979,7 +2107,7 @@ func (x *Command) String() string {
 func (*Command) ProtoMessage() {}
 
 func (x *Command) ProtoReflect() protoreflect.Message {
-	mi := &file_renice_infra_v1_agent_proto_msgTypes[14]
+	mi := &file_renice_infra_v1_agent_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1992,7 +2120,7 @@ func (x *Command) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Command.ProtoReflect.Descriptor instead.
 func (*Command) Descriptor() ([]byte, []int) {
-	return file_renice_infra_v1_agent_proto_rawDescGZIP(), []int{14}
+	return file_renice_infra_v1_agent_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *Command) GetId() string {
@@ -2193,7 +2321,7 @@ type CommandResult struct {
 
 func (x *CommandResult) Reset() {
 	*x = CommandResult{}
-	mi := &file_renice_infra_v1_agent_proto_msgTypes[15]
+	mi := &file_renice_infra_v1_agent_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2205,7 +2333,7 @@ func (x *CommandResult) String() string {
 func (*CommandResult) ProtoMessage() {}
 
 func (x *CommandResult) ProtoReflect() protoreflect.Message {
-	mi := &file_renice_infra_v1_agent_proto_msgTypes[15]
+	mi := &file_renice_infra_v1_agent_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2218,7 +2346,7 @@ func (x *CommandResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommandResult.ProtoReflect.Descriptor instead.
 func (*CommandResult) Descriptor() ([]byte, []int) {
-	return file_renice_infra_v1_agent_proto_rawDescGZIP(), []int{15}
+	return file_renice_infra_v1_agent_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *CommandResult) GetId() string {
@@ -2372,7 +2500,7 @@ type CommandOutput struct {
 
 func (x *CommandOutput) Reset() {
 	*x = CommandOutput{}
-	mi := &file_renice_infra_v1_agent_proto_msgTypes[16]
+	mi := &file_renice_infra_v1_agent_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2384,7 +2512,7 @@ func (x *CommandOutput) String() string {
 func (*CommandOutput) ProtoMessage() {}
 
 func (x *CommandOutput) ProtoReflect() protoreflect.Message {
-	mi := &file_renice_infra_v1_agent_proto_msgTypes[16]
+	mi := &file_renice_infra_v1_agent_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2397,7 +2525,7 @@ func (x *CommandOutput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommandOutput.ProtoReflect.Descriptor instead.
 func (*CommandOutput) Descriptor() ([]byte, []int) {
-	return file_renice_infra_v1_agent_proto_rawDescGZIP(), []int{16}
+	return file_renice_infra_v1_agent_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *CommandOutput) GetId() string {
@@ -2433,7 +2561,7 @@ type CancelCommand struct {
 
 func (x *CancelCommand) Reset() {
 	*x = CancelCommand{}
-	mi := &file_renice_infra_v1_agent_proto_msgTypes[17]
+	mi := &file_renice_infra_v1_agent_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2445,7 +2573,7 @@ func (x *CancelCommand) String() string {
 func (*CancelCommand) ProtoMessage() {}
 
 func (x *CancelCommand) ProtoReflect() protoreflect.Message {
-	mi := &file_renice_infra_v1_agent_proto_msgTypes[17]
+	mi := &file_renice_infra_v1_agent_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2458,7 +2586,7 @@ func (x *CancelCommand) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelCommand.ProtoReflect.Descriptor instead.
 func (*CancelCommand) Descriptor() ([]byte, []int) {
-	return file_renice_infra_v1_agent_proto_rawDescGZIP(), []int{17}
+	return file_renice_infra_v1_agent_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *CancelCommand) GetId() string {
@@ -2485,7 +2613,7 @@ type DeployResult struct {
 
 func (x *DeployResult) Reset() {
 	*x = DeployResult{}
-	mi := &file_renice_infra_v1_agent_proto_msgTypes[18]
+	mi := &file_renice_infra_v1_agent_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2497,7 +2625,7 @@ func (x *DeployResult) String() string {
 func (*DeployResult) ProtoMessage() {}
 
 func (x *DeployResult) ProtoReflect() protoreflect.Message {
-	mi := &file_renice_infra_v1_agent_proto_msgTypes[18]
+	mi := &file_renice_infra_v1_agent_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2510,7 +2638,7 @@ func (x *DeployResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeployResult.ProtoReflect.Descriptor instead.
 func (*DeployResult) Descriptor() ([]byte, []int) {
-	return file_renice_infra_v1_agent_proto_rawDescGZIP(), []int{18}
+	return file_renice_infra_v1_agent_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *DeployResult) GetPreviousVersion() string {
@@ -2551,7 +2679,7 @@ type DeployedContainer struct {
 
 func (x *DeployedContainer) Reset() {
 	*x = DeployedContainer{}
-	mi := &file_renice_infra_v1_agent_proto_msgTypes[19]
+	mi := &file_renice_infra_v1_agent_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2563,7 +2691,7 @@ func (x *DeployedContainer) String() string {
 func (*DeployedContainer) ProtoMessage() {}
 
 func (x *DeployedContainer) ProtoReflect() protoreflect.Message {
-	mi := &file_renice_infra_v1_agent_proto_msgTypes[19]
+	mi := &file_renice_infra_v1_agent_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2576,7 +2704,7 @@ func (x *DeployedContainer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeployedContainer.ProtoReflect.Descriptor instead.
 func (*DeployedContainer) Descriptor() ([]byte, []int) {
-	return file_renice_infra_v1_agent_proto_rawDescGZIP(), []int{19}
+	return file_renice_infra_v1_agent_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *DeployedContainer) GetComposeService() string {
@@ -2749,7 +2877,16 @@ const file_renice_infra_v1_agent_proto_rawDesc = "" +
 	"\texit_code\x18\x04 \x01(\x05R\bexitCode\x128\n" +
 	"\x06health\x18\x05 \x01(\x0e2 .renice.infra.v1.ContainerHealthR\x06health\x12;\n" +
 	"\voccurred_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"occurredAt\"4\n" +
+	"occurredAt\"p\n" +
+	"\x10HeartbeatRequest\x12\x15\n" +
+	"\x06run_id\x18\x01 \x01(\tR\x05runId\x12\x10\n" +
+	"\x03seq\x18\x02 \x01(\x03R\x03seq\x123\n" +
+	"\asent_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x06sentAt\"y\n" +
+	"\x11HeartbeatResponse\x12\x15\n" +
+	"\x06run_id\x18\x01 \x01(\tR\x05runId\x12\x10\n" +
+	"\x03seq\x18\x02 \x01(\x03R\x03seq\x12;\n" +
+	"\vserver_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"serverTime\"4\n" +
 	"\tReportAck\x12\x15\n" +
 	"\x06run_id\x18\x01 \x01(\tR\x05runId\x12\x10\n" +
 	"\x03seq\x18\x02 \x01(\x03R\x03seq\"\xee\x04\n" +
@@ -2834,9 +2971,10 @@ const file_renice_infra_v1_agent_proto_rawDesc = "" +
 	"\x15COMMAND_STATUS_FAILED\x10\x02\x12\x1b\n" +
 	"\x17COMMAND_STATUS_REJECTED\x10\x03\x12\x1b\n" +
 	"\x17COMMAND_STATUS_CANCELED\x10\x04\x12\x1a\n" +
-	"\x16COMMAND_STATUS_TIMEOUT\x10\x052`\n" +
+	"\x16COMMAND_STATUS_TIMEOUT\x10\x052\xb4\x01\n" +
 	"\fAgentService\x12P\n" +
-	"\aConnect\x12\x1f.renice.infra.v1.ConnectRequest\x1a .renice.infra.v1.ConnectResponse(\x010\x01B\xc3\x01\n" +
+	"\aConnect\x12\x1f.renice.infra.v1.ConnectRequest\x1a .renice.infra.v1.ConnectResponse(\x010\x01\x12R\n" +
+	"\tHeartbeat\x12!.renice.infra.v1.HeartbeatRequest\x1a\".renice.infra.v1.HeartbeatResponseB\xc3\x01\n" +
 	"\x13com.renice.infra.v1B\n" +
 	"AgentProtoP\x01ZBgithub.com/renice-project/renice-pb/gen/go/renice/infra/v1;infrav1\xa2\x02\x03RIX\xaa\x02\x0fRenice.Infra.V1\xca\x02\x0fRenice\\Infra\\V1\xe2\x02\x1bRenice\\Infra\\V1\\GPBMetadata\xea\x02\x11Renice::Infra::V1b\x06proto3"
 
@@ -2853,7 +2991,7 @@ func file_renice_infra_v1_agent_proto_rawDescGZIP() []byte {
 }
 
 var file_renice_infra_v1_agent_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_renice_infra_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_renice_infra_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_renice_infra_v1_agent_proto_goTypes = []any{
 	(AgentRole)(0),                // 0: renice.infra.v1.AgentRole
 	(ContainerState)(0),           // 1: renice.infra.v1.ContainerState
@@ -2873,50 +3011,52 @@ var file_renice_infra_v1_agent_proto_goTypes = []any{
 	(*Psi)(nil),                   // 15: renice.infra.v1.Psi
 	(*ContainerMetrics)(nil),      // 16: renice.infra.v1.ContainerMetrics
 	(*ContainerEvent)(nil),        // 17: renice.infra.v1.ContainerEvent
-	(*ReportAck)(nil),             // 18: renice.infra.v1.ReportAck
-	(*Command)(nil),               // 19: renice.infra.v1.Command
-	(*CommandResult)(nil),         // 20: renice.infra.v1.CommandResult
-	(*CommandOutput)(nil),         // 21: renice.infra.v1.CommandOutput
-	(*CancelCommand)(nil),         // 22: renice.infra.v1.CancelCommand
-	(*DeployResult)(nil),          // 23: renice.infra.v1.DeployResult
-	(*DeployedContainer)(nil),     // 24: renice.infra.v1.DeployedContainer
-	(*ProbeResults)(nil),          // 25: renice.infra.v1.ProbeResults
-	(*ProbeSync)(nil),             // 26: renice.infra.v1.ProbeSync
-	(*timestamppb.Timestamp)(nil), // 27: google.protobuf.Timestamp
-	(*LogTail)(nil),               // 28: renice.infra.v1.LogTail
-	(*Deploy)(nil),                // 29: renice.infra.v1.Deploy
-	(*Build)(nil),                 // 30: renice.infra.v1.Build
-	(*DnsList)(nil),               // 31: renice.infra.v1.DnsList
-	(*DnsAddA)(nil),               // 32: renice.infra.v1.DnsAddA
-	(*DnsSetA)(nil),               // 33: renice.infra.v1.DnsSetA
-	(*DnsDelete)(nil),             // 34: renice.infra.v1.DnsDelete
-	(*ComposeFilesRead)(nil),      // 35: renice.infra.v1.ComposeFilesRead
-	(*ComposeFileWrite)(nil),      // 36: renice.infra.v1.ComposeFileWrite
-	(*BuildResult)(nil),           // 37: renice.infra.v1.BuildResult
-	(*DnsRecords)(nil),            // 38: renice.infra.v1.DnsRecords
-	(*DnsChange)(nil),             // 39: renice.infra.v1.DnsChange
-	(*ComposeFiles)(nil),          // 40: renice.infra.v1.ComposeFiles
-	(*ComposeFileWritten)(nil),    // 41: renice.infra.v1.ComposeFileWritten
-	(*OutputLine)(nil),            // 42: renice.infra.v1.OutputLine
+	(*HeartbeatRequest)(nil),      // 18: renice.infra.v1.HeartbeatRequest
+	(*HeartbeatResponse)(nil),     // 19: renice.infra.v1.HeartbeatResponse
+	(*ReportAck)(nil),             // 20: renice.infra.v1.ReportAck
+	(*Command)(nil),               // 21: renice.infra.v1.Command
+	(*CommandResult)(nil),         // 22: renice.infra.v1.CommandResult
+	(*CommandOutput)(nil),         // 23: renice.infra.v1.CommandOutput
+	(*CancelCommand)(nil),         // 24: renice.infra.v1.CancelCommand
+	(*DeployResult)(nil),          // 25: renice.infra.v1.DeployResult
+	(*DeployedContainer)(nil),     // 26: renice.infra.v1.DeployedContainer
+	(*ProbeResults)(nil),          // 27: renice.infra.v1.ProbeResults
+	(*ProbeSync)(nil),             // 28: renice.infra.v1.ProbeSync
+	(*timestamppb.Timestamp)(nil), // 29: google.protobuf.Timestamp
+	(*LogTail)(nil),               // 30: renice.infra.v1.LogTail
+	(*Deploy)(nil),                // 31: renice.infra.v1.Deploy
+	(*Build)(nil),                 // 32: renice.infra.v1.Build
+	(*DnsList)(nil),               // 33: renice.infra.v1.DnsList
+	(*DnsAddA)(nil),               // 34: renice.infra.v1.DnsAddA
+	(*DnsSetA)(nil),               // 35: renice.infra.v1.DnsSetA
+	(*DnsDelete)(nil),             // 36: renice.infra.v1.DnsDelete
+	(*ComposeFilesRead)(nil),      // 37: renice.infra.v1.ComposeFilesRead
+	(*ComposeFileWrite)(nil),      // 38: renice.infra.v1.ComposeFileWrite
+	(*BuildResult)(nil),           // 39: renice.infra.v1.BuildResult
+	(*DnsRecords)(nil),            // 40: renice.infra.v1.DnsRecords
+	(*DnsChange)(nil),             // 41: renice.infra.v1.DnsChange
+	(*ComposeFiles)(nil),          // 42: renice.infra.v1.ComposeFiles
+	(*ComposeFileWritten)(nil),    // 43: renice.infra.v1.ComposeFileWritten
+	(*OutputLine)(nil),            // 44: renice.infra.v1.OutputLine
 }
 var file_renice_infra_v1_agent_proto_depIdxs = []int32{
 	7,  // 0: renice.infra.v1.ConnectRequest.hello:type_name -> renice.infra.v1.Hello
 	10, // 1: renice.infra.v1.ConnectRequest.report:type_name -> renice.infra.v1.Report
 	17, // 2: renice.infra.v1.ConnectRequest.container_event:type_name -> renice.infra.v1.ContainerEvent
 	8,  // 3: renice.infra.v1.ConnectRequest.host_info:type_name -> renice.infra.v1.HostInfo
-	20, // 4: renice.infra.v1.ConnectRequest.command_result:type_name -> renice.infra.v1.CommandResult
-	21, // 5: renice.infra.v1.ConnectRequest.command_output:type_name -> renice.infra.v1.CommandOutput
-	25, // 6: renice.infra.v1.ConnectRequest.probe_results:type_name -> renice.infra.v1.ProbeResults
+	22, // 4: renice.infra.v1.ConnectRequest.command_result:type_name -> renice.infra.v1.CommandResult
+	23, // 5: renice.infra.v1.ConnectRequest.command_output:type_name -> renice.infra.v1.CommandOutput
+	27, // 6: renice.infra.v1.ConnectRequest.probe_results:type_name -> renice.infra.v1.ProbeResults
 	9,  // 7: renice.infra.v1.ConnectResponse.welcome:type_name -> renice.infra.v1.Welcome
-	18, // 8: renice.infra.v1.ConnectResponse.report_ack:type_name -> renice.infra.v1.ReportAck
-	19, // 9: renice.infra.v1.ConnectResponse.command:type_name -> renice.infra.v1.Command
-	22, // 10: renice.infra.v1.ConnectResponse.cancel_command:type_name -> renice.infra.v1.CancelCommand
-	26, // 11: renice.infra.v1.ConnectResponse.probe_sync:type_name -> renice.infra.v1.ProbeSync
+	20, // 8: renice.infra.v1.ConnectResponse.report_ack:type_name -> renice.infra.v1.ReportAck
+	21, // 9: renice.infra.v1.ConnectResponse.command:type_name -> renice.infra.v1.Command
+	24, // 10: renice.infra.v1.ConnectResponse.cancel_command:type_name -> renice.infra.v1.CancelCommand
+	28, // 11: renice.infra.v1.ConnectResponse.probe_sync:type_name -> renice.infra.v1.ProbeSync
 	8,  // 12: renice.infra.v1.Hello.host_info:type_name -> renice.infra.v1.HostInfo
 	0,  // 13: renice.infra.v1.Hello.roles:type_name -> renice.infra.v1.AgentRole
-	27, // 14: renice.infra.v1.HostInfo.boot_time:type_name -> google.protobuf.Timestamp
-	27, // 15: renice.infra.v1.Welcome.server_time:type_name -> google.protobuf.Timestamp
-	27, // 16: renice.infra.v1.Report.sampled_at:type_name -> google.protobuf.Timestamp
+	29, // 14: renice.infra.v1.HostInfo.boot_time:type_name -> google.protobuf.Timestamp
+	29, // 15: renice.infra.v1.Welcome.server_time:type_name -> google.protobuf.Timestamp
+	29, // 16: renice.infra.v1.Report.sampled_at:type_name -> google.protobuf.Timestamp
 	11, // 17: renice.infra.v1.Report.host:type_name -> renice.infra.v1.HostMetrics
 	16, // 18: renice.infra.v1.Report.containers:type_name -> renice.infra.v1.ContainerMetrics
 	12, // 19: renice.infra.v1.HostMetrics.disks:type_name -> renice.infra.v1.DiskUsage
@@ -2925,38 +3065,42 @@ var file_renice_infra_v1_agent_proto_depIdxs = []int32{
 	15, // 22: renice.infra.v1.HostMetrics.psi:type_name -> renice.infra.v1.Psi
 	1,  // 23: renice.infra.v1.ContainerMetrics.state:type_name -> renice.infra.v1.ContainerState
 	2,  // 24: renice.infra.v1.ContainerMetrics.health:type_name -> renice.infra.v1.ContainerHealth
-	27, // 25: renice.infra.v1.ContainerMetrics.created_at:type_name -> google.protobuf.Timestamp
-	27, // 26: renice.infra.v1.ContainerMetrics.started_at:type_name -> google.protobuf.Timestamp
+	29, // 25: renice.infra.v1.ContainerMetrics.created_at:type_name -> google.protobuf.Timestamp
+	29, // 26: renice.infra.v1.ContainerMetrics.started_at:type_name -> google.protobuf.Timestamp
 	3,  // 27: renice.infra.v1.ContainerEvent.type:type_name -> renice.infra.v1.ContainerEventType
 	2,  // 28: renice.infra.v1.ContainerEvent.health:type_name -> renice.infra.v1.ContainerHealth
-	27, // 29: renice.infra.v1.ContainerEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	28, // 30: renice.infra.v1.Command.log_tail:type_name -> renice.infra.v1.LogTail
-	29, // 31: renice.infra.v1.Command.deploy:type_name -> renice.infra.v1.Deploy
-	30, // 32: renice.infra.v1.Command.build:type_name -> renice.infra.v1.Build
-	31, // 33: renice.infra.v1.Command.dns_list:type_name -> renice.infra.v1.DnsList
-	32, // 34: renice.infra.v1.Command.dns_add_a:type_name -> renice.infra.v1.DnsAddA
-	33, // 35: renice.infra.v1.Command.dns_set_a:type_name -> renice.infra.v1.DnsSetA
-	34, // 36: renice.infra.v1.Command.dns_delete:type_name -> renice.infra.v1.DnsDelete
-	35, // 37: renice.infra.v1.Command.compose_files_read:type_name -> renice.infra.v1.ComposeFilesRead
-	36, // 38: renice.infra.v1.Command.compose_file_write:type_name -> renice.infra.v1.ComposeFileWrite
-	4,  // 39: renice.infra.v1.CommandResult.status:type_name -> renice.infra.v1.CommandStatus
-	27, // 40: renice.infra.v1.CommandResult.finished_at:type_name -> google.protobuf.Timestamp
-	23, // 41: renice.infra.v1.CommandResult.deploy:type_name -> renice.infra.v1.DeployResult
-	37, // 42: renice.infra.v1.CommandResult.build:type_name -> renice.infra.v1.BuildResult
-	38, // 43: renice.infra.v1.CommandResult.dns_records:type_name -> renice.infra.v1.DnsRecords
-	39, // 44: renice.infra.v1.CommandResult.dns_change:type_name -> renice.infra.v1.DnsChange
-	40, // 45: renice.infra.v1.CommandResult.compose_files:type_name -> renice.infra.v1.ComposeFiles
-	41, // 46: renice.infra.v1.CommandResult.compose_file_written:type_name -> renice.infra.v1.ComposeFileWritten
-	42, // 47: renice.infra.v1.CommandOutput.lines:type_name -> renice.infra.v1.OutputLine
-	24, // 48: renice.infra.v1.DeployResult.containers:type_name -> renice.infra.v1.DeployedContainer
-	2,  // 49: renice.infra.v1.DeployedContainer.health:type_name -> renice.infra.v1.ContainerHealth
-	5,  // 50: renice.infra.v1.AgentService.Connect:input_type -> renice.infra.v1.ConnectRequest
-	6,  // 51: renice.infra.v1.AgentService.Connect:output_type -> renice.infra.v1.ConnectResponse
-	51, // [51:52] is the sub-list for method output_type
-	50, // [50:51] is the sub-list for method input_type
-	50, // [50:50] is the sub-list for extension type_name
-	50, // [50:50] is the sub-list for extension extendee
-	0,  // [0:50] is the sub-list for field type_name
+	29, // 29: renice.infra.v1.ContainerEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	29, // 30: renice.infra.v1.HeartbeatRequest.sent_at:type_name -> google.protobuf.Timestamp
+	29, // 31: renice.infra.v1.HeartbeatResponse.server_time:type_name -> google.protobuf.Timestamp
+	30, // 32: renice.infra.v1.Command.log_tail:type_name -> renice.infra.v1.LogTail
+	31, // 33: renice.infra.v1.Command.deploy:type_name -> renice.infra.v1.Deploy
+	32, // 34: renice.infra.v1.Command.build:type_name -> renice.infra.v1.Build
+	33, // 35: renice.infra.v1.Command.dns_list:type_name -> renice.infra.v1.DnsList
+	34, // 36: renice.infra.v1.Command.dns_add_a:type_name -> renice.infra.v1.DnsAddA
+	35, // 37: renice.infra.v1.Command.dns_set_a:type_name -> renice.infra.v1.DnsSetA
+	36, // 38: renice.infra.v1.Command.dns_delete:type_name -> renice.infra.v1.DnsDelete
+	37, // 39: renice.infra.v1.Command.compose_files_read:type_name -> renice.infra.v1.ComposeFilesRead
+	38, // 40: renice.infra.v1.Command.compose_file_write:type_name -> renice.infra.v1.ComposeFileWrite
+	4,  // 41: renice.infra.v1.CommandResult.status:type_name -> renice.infra.v1.CommandStatus
+	29, // 42: renice.infra.v1.CommandResult.finished_at:type_name -> google.protobuf.Timestamp
+	25, // 43: renice.infra.v1.CommandResult.deploy:type_name -> renice.infra.v1.DeployResult
+	39, // 44: renice.infra.v1.CommandResult.build:type_name -> renice.infra.v1.BuildResult
+	40, // 45: renice.infra.v1.CommandResult.dns_records:type_name -> renice.infra.v1.DnsRecords
+	41, // 46: renice.infra.v1.CommandResult.dns_change:type_name -> renice.infra.v1.DnsChange
+	42, // 47: renice.infra.v1.CommandResult.compose_files:type_name -> renice.infra.v1.ComposeFiles
+	43, // 48: renice.infra.v1.CommandResult.compose_file_written:type_name -> renice.infra.v1.ComposeFileWritten
+	44, // 49: renice.infra.v1.CommandOutput.lines:type_name -> renice.infra.v1.OutputLine
+	26, // 50: renice.infra.v1.DeployResult.containers:type_name -> renice.infra.v1.DeployedContainer
+	2,  // 51: renice.infra.v1.DeployedContainer.health:type_name -> renice.infra.v1.ContainerHealth
+	5,  // 52: renice.infra.v1.AgentService.Connect:input_type -> renice.infra.v1.ConnectRequest
+	18, // 53: renice.infra.v1.AgentService.Heartbeat:input_type -> renice.infra.v1.HeartbeatRequest
+	6,  // 54: renice.infra.v1.AgentService.Connect:output_type -> renice.infra.v1.ConnectResponse
+	19, // 55: renice.infra.v1.AgentService.Heartbeat:output_type -> renice.infra.v1.HeartbeatResponse
+	54, // [54:56] is the sub-list for method output_type
+	52, // [52:54] is the sub-list for method input_type
+	52, // [52:52] is the sub-list for extension type_name
+	52, // [52:52] is the sub-list for extension extendee
+	0,  // [0:52] is the sub-list for field type_name
 }
 
 func init() { file_renice_infra_v1_agent_proto_init() }
@@ -2986,7 +3130,7 @@ func file_renice_infra_v1_agent_proto_init() {
 		(*ConnectResponse_CancelCommand)(nil),
 		(*ConnectResponse_ProbeSync)(nil),
 	}
-	file_renice_infra_v1_agent_proto_msgTypes[14].OneofWrappers = []any{
+	file_renice_infra_v1_agent_proto_msgTypes[16].OneofWrappers = []any{
 		(*Command_LogTail)(nil),
 		(*Command_Deploy)(nil),
 		(*Command_Build)(nil),
@@ -2997,7 +3141,7 @@ func file_renice_infra_v1_agent_proto_init() {
 		(*Command_ComposeFilesRead)(nil),
 		(*Command_ComposeFileWrite)(nil),
 	}
-	file_renice_infra_v1_agent_proto_msgTypes[15].OneofWrappers = []any{
+	file_renice_infra_v1_agent_proto_msgTypes[17].OneofWrappers = []any{
 		(*CommandResult_Deploy)(nil),
 		(*CommandResult_Build)(nil),
 		(*CommandResult_DnsRecords)(nil),
@@ -3011,7 +3155,7 @@ func file_renice_infra_v1_agent_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_renice_infra_v1_agent_proto_rawDesc), len(file_renice_infra_v1_agent_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   20,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

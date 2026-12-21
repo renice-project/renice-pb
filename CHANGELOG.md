@@ -4,6 +4,8 @@
 
 ## 未发布
 
+- 新增 `renice.infra.v1.AgentService.Heartbeat`（一元心跳）与 `HeartbeatRequest` / `HeartbeatResponse`：agent 每 30 秒独立于 `Connect` 双向流发一次心跳并等待 ACK（单次超时 3 秒，按 1 / 2 / 4 秒指数退避重试 3 次，超时同时重建 `Connect` 流），服务端校验 token 对应主机存在且未删除后刷新主机活跃时间并返回 `server_time`；主机超过离线阈值（默认 2 分钟）既无 `Report` 也无 `Heartbeat` 才判定离线。背景：BGP / 网络抖动导致 `Connect` 双向流半开假死时无法及时发现与探活（2026-12-21）。
+
 - 新增 `renice.sso.v1.SSOService.GetUserAvatar` / `UploadUserAvatar`（客户端流）与 `AvatarSnapshot` / `AvatarQuota` / `AvatarConstraints` 等消息，并在 `User` 追加 `avatar_version`：SSO 集中管理头像，JPEG / PNG / GIF / WebP（含动图），单文件不超过 5242880 字节，每个用户每个北京时间自然月 3 次、所有子服务共享；取消、失败、同图以及同 `request_id` 重试不扣次数。`GetUserAvatar` 用客户端凭据加来源 SSO 会话确认本人后返回额度；`UploadUserAvatar` 第一条消息是 header（含 `request_id`），之后按建议 64 KiB 分块，5 MiB 即 80 块，不是单个 5 MiB 的 unary 消息。背景：OJ / infra / template 等子服务不再各自维护头像，统一由 SSO 提供稳定地址 `/api/v1/avatars/{uid}?v={version}`（2026-11-25 ice 定）。
 
 - `ExchangeCodeResponse` 增加 `sso_session_id`：来源 SSO 会话的关联 ID，调用方绑定进自己签的 AT / RT，之后按公开的共享 Redis 会话契约（`<session_key_prefix>:<sso_sid>`，值是规范十进制正整数 uid）只读验活，SSO 登出即失效；各服务仍自签 AT/RT，不新增逐请求验活 RPC，也不额外暴露 key 名、RT hash 或 token。同时更正 `ExchangeCode` 注释里「SSO 不参与调用方后续的会话」的说法。背景：子系统原来只认自己签的 AT/RT，SSO 退出并换号后仍能用旧会话继续访问（2026-11-11 ice 定）。
