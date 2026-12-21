@@ -19,7 +19,8 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AgentService_Connect_FullMethodName = "/renice.infra.v1.AgentService/Connect"
+	AgentService_Connect_FullMethodName   = "/renice.infra.v1.AgentService/Connect"
+	AgentService_Heartbeat_FullMethodName = "/renice.infra.v1.AgentService/Heartbeat"
 )
 
 // AgentServiceClient is the client API for AgentService service.
@@ -77,6 +78,23 @@ type AgentServiceClient interface {
 	// 业务例子：renice-us-1 上的 agent 开机后连上 agent.health.renice.cc:443，发 hello，
 	// 收到 welcome（host_id=3，每 3 秒上报一次），之后每 3 秒发一条 report，服务端写进 VictoriaMetrics 后回 report_ack。
 	Connect(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[ConnectRequest, ConnectResponse], error)
+	// Heartbeat 是 agent 独立于 Connect 双向流的一元心跳，用来在 BGP 或网络抖动导致流半开假死时探活与保活。
+	//
+	// 鉴权：与 Connect 相同，在 gRPC metadata 带 `authorization: Bearer <agent token>`；token 在平台上添加主机时生成，
+	// 一台主机一个。缺少 token、token 不存在或已吊销 → UNAUTHENTICATED（agent 以退出码 78 退出，不继续重试）。
+	//
+	// 入参校验：run_id 为空、seq <= 0、sent_at 缺失或非法 → INVALID_ARGUMENT。
+	//
+	// 语义：不依赖 Connect 双向流即可调用；服务端校验 token 对应主机存在且未删除后，刷新该主机的在线活跃时间并
+	// 立即返回 ACK（携带服务端确认时间 server_time）。不要求主机当前已有活跃的 Connect 流；若存储暂时不可用 → UNAVAILABLE。
+	//
+	// 重试与离线判定协作：agent 每 30 秒发一轮心跳，单次等待 ACK 超时 3 秒，超时后按 1 秒、2 秒、4 秒指数退避
+	// 重试 3 次（每轮最多 4 次，2 分钟窗口内最多 16 次）；超时失败时客户端同时主动重建 Connect 流。
+	// 服务端仅在主机超过离线阈值（默认 2 分钟）既无 Report 也无 Heartbeat 时判定离线。
+	//
+	// 业务例子：renice-us-1 上的 agent 发现 Connect 流 3 秒没有收到 ACK，带着 run_id 与 seq 调 Heartbeat，
+	// 服务端刷新主机活跃时间并立刻回 ACK（server_time=2026-12-21T15:30:00+08:00），agent 据此确认连接仍可用。
+	Heartbeat(ctx context.Context, in *HeartbeatRequest, opts ...grpc.CallOption) (*HeartbeatResponse, error)
 }
 
 type agentServiceClient struct {
@@ -99,6 +117,16 @@ func (c *agentServiceClient) Connect(ctx context.Context, opts ...grpc.CallOptio
 
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type AgentService_ConnectClient = grpc.BidiStreamingClient[ConnectRequest, ConnectResponse]
+
+func (c *agentServiceClient) Heartbeat(ctx context.Context, in *HeartbeatRequest, opts ...grpc.CallOption) (*HeartbeatResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(HeartbeatResponse)
+	err := c.cc.Invoke(ctx, AgentService_Heartbeat_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
 
 // AgentServiceServer is the server API for AgentService service.
 // All implementations must embed UnimplementedAgentServiceServer
@@ -155,6 +183,23 @@ type AgentServiceServer interface {
 	// 业务例子：renice-us-1 上的 agent 开机后连上 agent.health.renice.cc:443，发 hello，
 	// 收到 welcome（host_id=3，每 3 秒上报一次），之后每 3 秒发一条 report，服务端写进 VictoriaMetrics 后回 report_ack。
 	Connect(grpc.BidiStreamingServer[ConnectRequest, ConnectResponse]) error
+	// Heartbeat 是 agent 独立于 Connect 双向流的一元心跳，用来在 BGP 或网络抖动导致流半开假死时探活与保活。
+	//
+	// 鉴权：与 Connect 相同，在 gRPC metadata 带 `authorization: Bearer <agent token>`；token 在平台上添加主机时生成，
+	// 一台主机一个。缺少 token、token 不存在或已吊销 → UNAUTHENTICATED（agent 以退出码 78 退出，不继续重试）。
+	//
+	// 入参校验：run_id 为空、seq <= 0、sent_at 缺失或非法 → INVALID_ARGUMENT。
+	//
+	// 语义：不依赖 Connect 双向流即可调用；服务端校验 token 对应主机存在且未删除后，刷新该主机的在线活跃时间并
+	// 立即返回 ACK（携带服务端确认时间 server_time）。不要求主机当前已有活跃的 Connect 流；若存储暂时不可用 → UNAVAILABLE。
+	//
+	// 重试与离线判定协作：agent 每 30 秒发一轮心跳，单次等待 ACK 超时 3 秒，超时后按 1 秒、2 秒、4 秒指数退避
+	// 重试 3 次（每轮最多 4 次，2 分钟窗口内最多 16 次）；超时失败时客户端同时主动重建 Connect 流。
+	// 服务端仅在主机超过离线阈值（默认 2 分钟）既无 Report 也无 Heartbeat 时判定离线。
+	//
+	// 业务例子：renice-us-1 上的 agent 发现 Connect 流 3 秒没有收到 ACK，带着 run_id 与 seq 调 Heartbeat，
+	// 服务端刷新主机活跃时间并立刻回 ACK（server_time=2026-12-21T15:30:00+08:00），agent 据此确认连接仍可用。
+	Heartbeat(context.Context, *HeartbeatRequest) (*HeartbeatResponse, error)
 	mustEmbedUnimplementedAgentServiceServer()
 }
 
@@ -167,6 +212,9 @@ type UnimplementedAgentServiceServer struct{}
 
 func (UnimplementedAgentServiceServer) Connect(grpc.BidiStreamingServer[ConnectRequest, ConnectResponse]) error {
 	return status.Error(codes.Unimplemented, "method Connect not implemented")
+}
+func (UnimplementedAgentServiceServer) Heartbeat(context.Context, *HeartbeatRequest) (*HeartbeatResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Heartbeat not implemented")
 }
 func (UnimplementedAgentServiceServer) mustEmbedUnimplementedAgentServiceServer() {}
 func (UnimplementedAgentServiceServer) testEmbeddedByValue()                      {}
@@ -196,13 +244,36 @@ func _AgentService_Connect_Handler(srv interface{}, stream grpc.ServerStream) er
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type AgentService_ConnectServer = grpc.BidiStreamingServer[ConnectRequest, ConnectResponse]
 
+func _AgentService_Heartbeat_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(HeartbeatRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentServiceServer).Heartbeat(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AgentService_Heartbeat_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentServiceServer).Heartbeat(ctx, req.(*HeartbeatRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // AgentService_ServiceDesc is the grpc.ServiceDesc for AgentService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var AgentService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "renice.infra.v1.AgentService",
 	HandlerType: (*AgentServiceServer)(nil),
-	Methods:     []grpc.MethodDesc{},
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "Heartbeat",
+			Handler:    _AgentService_Heartbeat_Handler,
+		},
+	},
 	Streams: []grpc.StreamDesc{
 		{
 			StreamName:    "Connect",
